@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Be My Valentine</title>
+
+<style>
+body {
+    margin: 0;
+    padding: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #ff758c, #ff7eb3);
+    overflow: hidden;
+    text-align: center;
+}
+
+h1 {
+    color: white;
+    font-size: 30px;
+    padding: 20px;
+}
+
+.buttons {
+    margin-top: 20px;
+    position: relative;
+    width: 100%;
+    height: 150px;
+}
+
+button {
+    padding: 18px 40px;
+    font-size: 22px;
+    font-weight: bold;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    position: absolute;
+    transition: 0.3s;
+}
+
+#yesBtn {
+    background: #ff3366;
+    color: white;
+    left: 25%;
+    top: 40px;
+}
+
+#noBtn {
+    background: #444;
+    color: white;
+    right: 25%;
+    top: 40px;
+}
+
+#message {
+    display: none;
+    font-size: 30px;
+    color: white;
+    margin-top: 30px;
+    font-weight: bold;
+    position: relative;
+    z-index: 9999;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Will You Be My Valentine?</h1>
+
+<div class="buttons">
+    <button id="yesBtn">YES</button>
+    <button id="noBtn">NO</button>
+</div>
+
+<div id="message">
+   Congratulations!! <br>
+   You have a Date with SID ;-)
+</div>
+
+<audio id="music">
+    <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+</audio>
+
+<canvas id="confetti"></canvas>
+
+<script>
+const noBtn = document.getElementById("noBtn");
+const yesBtn = document.getElementById("yesBtn");
+const message = document.getElementById("message");
+const music = document.getElementById("music");
+
+// Move NO button safely (no overlap with YES area)
+function moveNoButton() {
+    const btnWidth = 160;
+    const btnHeight = 80;
+
+    let x, y;
+
+    do {
+        x = Math.random() * (window.innerWidth - btnWidth);
+        y = Math.random() * (window.innerHeight - btnHeight);
+    } 
+    // Prevent overlapping near center where YES button is
+    while (
+        x > window.innerWidth * 0.2 &&
+        x < window.innerWidth * 0.6 &&
+        y > window.innerHeight * 0.3 &&
+        y < window.innerHeight * 0.7
+    );
+
+    noBtn.style.position = "fixed";
+    noBtn.style.left = x + "px";
+    noBtn.style.top = y + "px";
+}
+
+noBtn.addEventListener("mouseover", moveNoButton);
+noBtn.addEventListener("touchstart", moveNoButton);
+
+// YES click
+yesBtn.addEventListener("click", function() {
+
+    // Hide buttons
+    yesBtn.style.display = "none";
+    noBtn.style.display = "none";
+
+    // Show message
+    message.style.display = "block";
+
+    // Play music
+    music.play();
+
+    // Start confetti
+    startConfetti();
+});
+
+
+// Confetti
+const canvas = document.getElementById("confetti");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let confetti = [];
+
+function startConfetti() {
+    for (let i = 0; i < 200; i++) {
+        confetti.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height - canvas.height,
+            r: Math.random() * 6 + 4,
+            color: "hsl(" + Math.random() * 360 + ",100%,50%)"
+        });
+    }
+    drawConfetti();
+}
+
+function drawConfetti() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    confetti.forEach((c, i) => {
+        ctx.fillStyle = c.color;
+        ctx.fillRect(c.x, c.y, c.r, c.r);
+        c.y += 4;
+        if (c.y > canvas.height) confetti.splice(i, 1);
+    });
+    requestAnimationFrame(drawConfetti);
+}
+</script>
+
+</body>
+</html>
